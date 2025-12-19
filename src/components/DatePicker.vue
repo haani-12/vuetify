@@ -2,7 +2,7 @@
   <v-container class="pa-6" max-width="500">
     <v-card elevation="3">
       <v-card-title class="text-h6">
-        Select Project Dates
+        Select Project
       </v-card-title>
 
       <v-card-text>
