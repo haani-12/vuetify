@@ -70,6 +70,7 @@ const createPost = async () => {
   }
 }
 
+
 // START EDIT
 const startEdit = (post) => {
   form.value = { ...post }
@@ -84,7 +85,7 @@ const updatePost = async () => {
   error.value = ''
   try {
     // If ID > 100, JSONPlaceholder will 500. Handle locally for demo purposes.
-    if (form.value.id > 100) {
+    if (form.value.id > 10) {
       const data = { ...form.value, userId: 1 }
       const index = posts.value.findIndex(p => p.id === form.value.id)
       if (index !== -1) posts.value[index] = data
