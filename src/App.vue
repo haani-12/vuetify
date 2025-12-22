@@ -1,8 +1,9 @@
 <script setup>
-import CalculateCard from './components/CalculateCard.vue';
-import CourseCard from './components/CourseCard.vue';
-import DatePicker from './components/DatePicker.vue';
-import ListTogggle from './components/ListTogggle.vue';
+import CalculateCard from './components/CalculateCard.vue'
+import CourseCard from './components/CourseCard.vue'
+import DatePicker from './components/DatePicker.vue'
+import ListTogggle from './components/ListTogggle.vue'
+import CrudExample from './components/CrudExample.vue'
 </script>
 
 <template>
@@ -10,4 +11,5 @@ import ListTogggle from './components/ListTogggle.vue';
   <CalculateCard />
   <DatePicker />
   <ListTogggle />
-  </template>
+  <CrudExample />
+</template>
