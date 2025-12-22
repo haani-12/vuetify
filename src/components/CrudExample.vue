@@ -2,16 +2,10 @@
 import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
 
-/* =======================
-   AXIOS INSTANCE
-======================= */
 const api = axios.create({
   baseURL: 'https://jsonplaceholder.typicode.com',
 })
 
-/* =======================
-   STATE
-======================= */
 const posts = ref([])
 const loading = ref(false)
 const error = ref('')
@@ -24,16 +18,10 @@ const form = ref({
 
 const isEditing = ref(false)
 
-/* =======================
-   VALIDATION
-======================= */
 const isFormValid = computed(() => {
   return form.value.title.trim() && form.value.body.trim()
 })
 
-/* =======================
-   RESET FORM
-======================= */
 const resetForm = () => {
   form.value = {
     id: null,
@@ -43,9 +31,6 @@ const resetForm = () => {
   isEditing.value = false
 }
 
-/* =======================
-   READ (GET)
-======================= */
 const fetchPosts = async () => {
   loading.value = true
   error.value = ''
@@ -59,9 +44,6 @@ const fetchPosts = async () => {
   }
 }
 
-/* =======================
-   CREATE (POST)
-======================= */
 const createPost = async () => {
   if (!isFormValid.value) return
 
@@ -83,9 +65,6 @@ const createPost = async () => {
   }
 }
 
-/* =======================
-   START EDIT
-======================= */
 const startEdit = (post) => {
   form.value = {
     id: post.id,
@@ -95,9 +74,8 @@ const startEdit = (post) => {
   isEditing.value = true
 }
 
-/* =======================
-   UPDATE (PUT)
-======================= */
+
+//Update
 const updatePost = async () => {
   if (!form.value.id || !isFormValid.value) return
 
@@ -121,9 +99,7 @@ const updatePost = async () => {
   }
 }
 
-/* =======================
-   PARTIAL UPDATE (PATCH)
-======================= */
+
 const patchPost = async (post) => {
   loading.value = true
   error.value = ''
@@ -141,9 +117,9 @@ const patchPost = async (post) => {
   }
 }
 
-/* =======================
-   DELETE
-======================= */
+ 
+//   DELETE
+
 const deletePost = async (id) => {
   if (!confirm('Are you sure you want to delete this post?')) return
 
@@ -159,121 +135,122 @@ const deletePost = async (id) => {
   }
 }
 
-/* =======================
-   LOAD DATA
-======================= */
 onMounted(fetchPosts)
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-100 py-10">
-    <div class="max-w-5xl mx-auto px-4">
-      <div class="bg-white border border-slate-200 shadow-xl rounded-2xl p-6">
+  <v-container class="py-10">
+    <v-card elevation="8" rounded="xl">
 
-        <!-- TITLE -->
-        <h2 class="text-2xl font-semibold text-slate-800 mb-6">
-          Vue 3 Axios CRUD (GET / POST / PUT / PATCH / DELETE)
-        </h2>
+      <!-- HEADER -->
+      <v-card-title class="text-h5 font-weight-bold">
+        Vuetify Axios CRUD Example
+      </v-card-title>
+
+      <v-card-text>
 
         <!-- ERROR -->
-        <div
+        <v-alert
           v-if="error"
-          class="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700"
+          type="error"
+          variant="tonal"
+          class="mb-4"
         >
           {{ error }}
-        </div>
+        </v-alert>
 
         <!-- LOADING -->
-        <p v-if="loading" class="mb-4 text-sm text-slate-500">
-          Loading...
-        </p>
+        <v-progress-linear
+          v-if="loading"
+          indeterminate
+          color="primary"
+          class="mb-4"
+        />
 
         <!-- FORM -->
-        <form
-          class="mb-8 grid gap-4"
-          @submit.prevent="isEditing ? updatePost() : createPost()"
-        >
-          <input
-            v-model="form.title"
-            type="text"
-            placeholder="Title"
-            class="w-full rounded-lg border px-3 py-2"
-          />
+        <v-form @submit.prevent="isEditing ? updatePost() : createPost()">
+          <v-row>
+            <v-col cols="12">
+              <v-text-field
+                v-model="form.title"
+                label="Name"
+                variant="outlined"
+                density="comfortable"
+                required
+              />
+            </v-col>
 
-          <textarea
-            v-model="form.body"
-            rows="3"
-            placeholder="Body"
-            class="w-full rounded-lg border px-3 py-2 resize-none"
-          />
+            <v-col cols="12">
+              <v-textarea
+                v-model="form.body"
+                label="Description"
+                variant="outlined"
+                rows="3"
+                required
+              />
+            </v-col>
 
-          <div class="flex gap-3">
-            <button
-              type="submit"
-              :disabled="loading || !isFormValid"
-              class="rounded-lg bg-blue-600 px-4 py-2 text-white
-                     disabled:opacity-50"
-            >
-              {{ isEditing ? 'Update (PUT)' : 'Create (POST)' }}
-            </button>
+            <v-col cols="12" class="d-flex gap-3">
+              <v-btn
+                type="submit"
+                color="primary"
+                :loading="loading"
+                :disabled="!isFormValid"
+              >
+                {{ isEditing ? 'Update (PUT)' : 'Create (POST)' }}
+              </v-btn>
 
-            <button
-              type="button"
-              class="rounded-lg border px-4 py-2"
-              @click="resetForm"
-            >
-              Reset
-            </button>
-          </div>
-        </form>
+              <v-btn
+                variant="outlined"
+                @click="resetForm"
+              >
+                Reset
+              </v-btn>
+            </v-col>
+          </v-row>
+        </v-form>
 
         <!-- TABLE -->
-        <div class="overflow-x-auto border rounded-xl">
-          <table class="min-w-full divide-y">
-            <thead class="bg-slate-50">
-              <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold">ID</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold">Title</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold">Actions</th>
-              </tr>
-            </thead>
+        <v-data-table
+          :headers="[
+            { title: 'ID', key: 'id' },
+            { title: 'Title', key: 'title' },
+            { title: 'Actions', key: 'actions' },
+          ]"
+          :items="posts"
+          class="mt-6"
+          item-key="id"
+        >
+          <template #item.actions="{ item }">
+            <v-btn
+              size="small"
+              color="success"
+              class="mr-2"
+              @click="startEdit(item)"
+            >
+              Edit
+            </v-btn>
 
-            <tbody class="divide-y">
-              <tr
-                v-for="post in posts"
-                :key="post.id"
-                :class="post.id === form.id ? 'bg-blue-50' : ''"
-              >
-                <td class="px-4 py-2 text-sm">{{ post.id }}</td>
-                <td class="px-4 py-2 text-sm">{{ post.title }}</td>
-                <td class="px-4 py-2 text-sm flex gap-2">
-                  <button
-                    class="bg-emerald-600 text-white px-3 py-1 rounded"
-                    @click="startEdit(post)"
-                  >
-                    Edit
-                  </button>
+            <v-btn
+              size="small"
+              color="info"
+              class="mr-2"
+              @click="patchPost(item)"
+            >
+              Patch
+            </v-btn>
 
-                  <button
-                    class="bg-indigo-600 text-white px-3 py-1 rounded"
-                    @click="patchPost(post)"
-                  >
-                    Patch
-                  </button>
+            <v-btn
+              size="small"
+              color="error"
+              @click="deletePost(item.id)"
+            >
+              Delete
+            </v-btn>
+          </template>
+        </v-data-table>
 
-                  <button
-                    class="bg-rose-600 text-white px-3 py-1 rounded"
-                    @click="deletePost(post.id)"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-    </div>
-  </div>
+      </v-card-text>
+    </v-card>
+  </v-container>
 </template>
