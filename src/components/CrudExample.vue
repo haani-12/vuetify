@@ -1,10 +1,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import axios from 'axios'
 
-const api = axios.create({
-  baseURL: 'https://jsonplaceholder.typicode.com',
-})
+const baseURL = 'https://jsonplaceholder.typicode.com'
 
 const posts = ref([])
 const loading = ref(false)
@@ -31,12 +28,14 @@ const resetForm = () => {
   isEditing.value = false
 }
 
+// FETCH POSTS
 const fetchPosts = async () => {
   loading.value = true
   error.value = ''
   try {
-    const res = await api.get('/posts?_limit=5')
-    posts.value = res.data
+    const res = await fetch(`${baseURL}/posts?_limit=10`)
+    if (!res.ok) throw new Error('Network response was not ok')
+    posts.value = await res.json()
   } catch (err) {
     error.value = 'Failed to load posts'
   } finally {
@@ -44,19 +43,25 @@ const fetchPosts = async () => {
   }
 }
 
+// CREATE POST
 const createPost = async () => {
   if (!isFormValid.value) return
 
   loading.value = true
   error.value = ''
   try {
-    const res = await api.post('/posts', {
-      title: form.value.title,
-      body: form.value.body,
-      userId: 1,
+    const res = await fetch(`${baseURL}/posts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: form.value.title,
+        body: form.value.body,
+        userId: 1,
+      }),
     })
-
-    posts.value.unshift(res.data)
+    if (!res.ok) throw new Error('Failed to create post')
+    const data = await res.json()
+    posts.value.unshift(data)
     resetForm()
   } catch (err) {
     error.value = 'Failed to create post'
@@ -65,32 +70,41 @@ const createPost = async () => {
   }
 }
 
+// START EDIT
 const startEdit = (post) => {
-  form.value = {
-    id: post.id,
-    title: post.title,
-    body: post.body,
-  }
+  form.value = { ...post }
   isEditing.value = true
 }
 
-
-//Update
+// UPDATE POST (PUT)
 const updatePost = async () => {
   if (!form.value.id || !isFormValid.value) return
 
   loading.value = true
   error.value = ''
   try {
-    const res = await api.put(`/posts/${form.value.id}`, {
-      title: form.value.title,
-      body: form.value.body,
-      userId: 1,
+    // If ID > 100, JSONPlaceholder will 500. Handle locally for demo purposes.
+    if (form.value.id > 100) {
+      const data = { ...form.value, userId: 1 }
+      const index = posts.value.findIndex(p => p.id === form.value.id)
+      if (index !== -1) posts.value[index] = data
+      resetForm()
+      return 
+    }
+
+    const res = await fetch(`${baseURL}/posts/${form.value.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: form.value.title,
+        body: form.value.body,
+        userId: 1,
+      }),
     })
-
+    if (!res.ok) throw new Error('Failed to update post')
+    const data = await res.json()
     const index = posts.value.findIndex(p => p.id === form.value.id)
-    if (index !== -1) posts.value[index] = res.data
-
+    if (index !== -1) posts.value[index] = data
     resetForm()
   } catch (err) {
     error.value = 'Failed to update post'
@@ -99,17 +113,20 @@ const updatePost = async () => {
   }
 }
 
-
+// PATCH POST
 const patchPost = async (post) => {
   loading.value = true
   error.value = ''
   try {
-    const res = await api.patch(`/posts/${post.id}`, {
-      title: post.title + ' (patched)',
+    const res = await fetch(`${baseURL}/posts/${post.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: post.title + ' (patched)' }),
     })
-
+    if (!res.ok) throw new Error('Failed to patch post')
+    const data = await res.json()
     const index = posts.value.findIndex(p => p.id === post.id)
-    if (index !== -1) posts.value[index] = res.data
+    if (index !== -1) posts.value[index] = data
   } catch (err) {
     error.value = 'Failed to patch post'
   } finally {
@@ -117,16 +134,15 @@ const patchPost = async (post) => {
   }
 }
 
- 
-//   DELETE
-
+// DELETE POST
 const deletePost = async (id) => {
   if (!confirm('Are you sure you want to delete this post?')) return
 
   loading.value = true
   error.value = ''
   try {
-    await api.delete(`/posts/${id}`)
+    const res = await fetch(`${baseURL}/posts/${id}`, { method: 'DELETE' })
+    if (!res.ok) throw new Error('Failed to delete post')
     posts.value = posts.value.filter(p => p.id !== id)
   } catch (err) {
     error.value = 'Failed to delete post'
@@ -137,6 +153,7 @@ const deletePost = async (id) => {
 
 onMounted(fetchPosts)
 </script>
+
 
 <template>
   <v-container class="py-10">
@@ -215,6 +232,7 @@ onMounted(fetchPosts)
           :headers="[
             { title: 'ID', key: 'id' },
             { title: 'Title', key: 'title' },
+            { title: 'Body', key: 'body' },
             { title: 'Actions', key: 'actions' },
           ]"
           :items="posts"
