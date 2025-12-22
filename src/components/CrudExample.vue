@@ -83,6 +83,15 @@ const updatePost = async () => {
   loading.value = true
   error.value = ''
   try {
+    // If ID > 100, JSONPlaceholder will 500. Handle locally for demo purposes.
+    if (form.value.id > 100) {
+      const data = { ...form.value, userId: 1 }
+      const index = posts.value.findIndex(p => p.id === form.value.id)
+      if (index !== -1) posts.value[index] = data
+      resetForm()
+      return 
+    }
+
     const res = await fetch(`${baseURL}/posts/${form.value.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -223,6 +232,7 @@ onMounted(fetchPosts)
           :headers="[
             { title: 'ID', key: 'id' },
             { title: 'Title', key: 'title' },
+            { title: 'Body', key: 'body' },
             { title: 'Actions', key: 'actions' },
           ]"
           :items="posts"
